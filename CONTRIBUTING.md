@@ -28,6 +28,32 @@ supports it. Run focused package tests while iterating, for example
 `go test ./internal/extract/docx`; see CI for the complete platform matrix. There
 is no need to download modules separately: Go resolves the declared module graph.
 
+### Web UI
+
+The HTML and embedded ES modules live in [the web directory](internal/transport/http/web/).
+The [architecture boundaries](docs/architecture.md#boundaries) describe which modules
+own each UI lifecycle and how the server exposes their assets.
+
+From the repository root, use Node.js 22 or newer to run a single module test or
+the complete UI regression suite:
+
+```sh
+node --test internal/transport/http/web/citation_test.mjs
+node --test internal/transport/http/web/*_test.mjs
+```
+
+These tests run in Node. CI checks the packaged application’s real-browser
+journeys separately. To try an asset change, rebuild the binary so it embeds
+your edits, then start it with the fictional demo documents and a fresh index:
+
+```sh
+go build -o bin/findrail ./cmd/findrail
+./bin/findrail start --no-open --addr 127.0.0.1:0 --data-dir "$(mktemp -d)" examples/demo
+```
+
+Open the printed loopback URL, search for `retry`, and stop the process with
+Ctrl+C when finished. Node is only needed for the module tests.
+
 ## Language and tooling
 
 Findrail's application and general-purpose development tools use Go by default.
